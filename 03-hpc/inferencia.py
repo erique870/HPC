@@ -56,6 +56,11 @@ def observar_threads_workers(processos: int = 2) -> dict:
     return {"pids_observados": len(por_pid), "processos": por_pid}
 
 
+def _tarefa_vazia(valor: int) -> int:
+    """Tarefa sem cálculo, usada para isolar o custo fixo do pool."""
+    return valor
+
+
 def _inicializar_worker(modelo: MLP) -> None:
     """Armazena os pesos do modelo no processo filho após criação via spawn."""
     global _MODELO_WORKER

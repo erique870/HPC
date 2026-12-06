@@ -85,6 +85,39 @@ class TestBenchmark(unittest.TestCase):
         self.assertTrue(por_estrategia["vetorizada_1p"].startswith("observado no processo principal"))
         self.assertTrue(por_estrategia["paralela_2p_spawn"].startswith("observado em processos filhos"))
 
+    def test_diagnostico_custos_gera_secao_no_json_e_e_opcional(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            for ativo in (False, True):
+                destino = pasta / f"b_{ativo}.json"
+                executar_benchmark(
+                    conjuntos=["pequeno"],
+                    conjuntos_referencia=[],
+                    aquecimento=0,
+                    repeticoes=2,
+                    processos=2,
+                    tamanho_lote=250,
+                    saida_csv=pasta / f"b_{ativo}.csv",
+                    saida_json=destino,
+                    diagnostico_custos=ativo,
+                )
+                dados = json.loads(destino.read_text(encoding="utf-8"))
+                if not ativo:
+                    self.assertNotIn("diagnostico_custos", dados)
+                    continue
+                diag = dados["diagnostico_custos"]["pequeno"]
+                self.assertEqual(diag["tarefas"], 4)
+                self.assertEqual(diag["bytes_entrada"], 1000 * 64 * 8)
+                for nome in ("pool_vazio", "pickle_ida_volta"):
+                    comp = diag["componentes"][nome]
+                    self.assertEqual(len(comp["tempos_individuais_s"]), 2)
+                    self.assertGreater(comp["mediana_s"], 0)
+                # O pool vazio (spawn) custa bem mais que serializar 0,5 MB.
+                self.assertGreater(
+                    diag["componentes"]["pool_vazio"]["mediana_s"],
+                    diag["componentes"]["pickle_ida_volta"]["mediana_s"],
+                )
+
     def test_executar_benchmark_gera_csv_e_json_validos(self):
         with tempfile.TemporaryDirectory() as tmp:
             pasta = Path(tmp)
