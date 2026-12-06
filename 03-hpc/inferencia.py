@@ -1,8 +1,37 @@
 """Funções reutilizáveis de inferência em CPU para o MLP linear."""
 
+import math
+import multiprocessing as mp
+
 import numpy as np
 
 from mlp import MLP, prever_oraculo, validar_entradas
+
+
+_MODELO_WORKER: MLP | None = None
+
+
+def _inicializar_worker(modelo: MLP) -> None:
+    """Armazena os pesos do modelo no processo filho após criação via spawn."""
+    global _MODELO_WORKER
+    _MODELO_WORKER = modelo
+
+
+def _executar_lote(tarefa: tuple[int, np.ndarray]) -> tuple[int, np.ndarray]:
+    """Executa inferência em um lote no nível do módulo (compatível com spawn)."""
+    if _MODELO_WORKER is None:
+        raise RuntimeError("Worker não inicializado com o modelo.")
+    inicio, lote = tarefa
+    return inicio, prever_oraculo(_MODELO_WORKER, lote)
+
+
+def contar_tarefas(n_observacoes: int, tamanho_lote: int) -> int:
+    """Calcula a quantidade de tarefas geradas para um total de linhas e lote."""
+    if n_observacoes <= 0:
+        raise ValueError("n_observacoes deve ser positivo.")
+    if tamanho_lote <= 0:
+        raise ValueError("tamanho_lote deve ser positivo.")
+    return math.ceil(n_observacoes / tamanho_lote)
 
 
 def prever_vetorizado(modelo: MLP, entradas: np.ndarray) -> np.ndarray:
@@ -14,3 +43,45 @@ def prever_vetorizado(modelo: MLP, entradas: np.ndarray) -> np.ndarray:
     if len(entradas_validadas) == 0:
         raise ValueError("As entradas devem conter ao menos uma observação.")
     return prever_oraculo(modelo, entradas_validadas)
+
+
+def prever_paralelo(
+    modelo: MLP,
+    entradas: np.ndarray,
+    *,
+    processos: int = 2,
+    tamanho_lote: int = 4096,
+) -> np.ndarray:
+    """Executa inferência paralela particionada em lotes usando multiprocessing 'spawn'.
+
+    Pesos são enviados uma vez por processo na inicialização do pool; cada lote de
+    entradas é copiado/serializado via IPC para o worker e recombinado na ordem
+    original pelo índice inicial da fatia.
+    """
+    if processos <= 0:
+        raise ValueError("processos deve ser positivo.")
+    if tamanho_lote <= 0:
+        raise ValueError("tamanho_lote deve ser positivo.")
+
+    entradas_validadas = validar_entradas(modelo, entradas)
+    n_observacoes = len(entradas_validadas)
+    if n_observacoes == 0:
+        raise ValueError("As entradas devem conter ao menos uma observação.")
+
+    tarefas = [
+        (inicio, np.asarray(entradas_validadas[inicio : min(inicio + tamanho_lote, n_observacoes)]))
+        for inicio in range(0, n_observacoes, tamanho_lote)
+    ]
+
+    ctx = mp.get_context("spawn")
+    with ctx.Pool(
+        processes=processos,
+        initializer=_inicializar_worker,
+        initargs=(modelo,),
+    ) as pool:
+        resultados = pool.map(_executar_lote, tarefas)
+
+    saidas = np.empty((n_observacoes, modelo.outputs), dtype=np.float64)
+    for inicio, bloco in resultados:
+        saidas[inicio : inicio + len(bloco)] = bloco
+    return saidas
