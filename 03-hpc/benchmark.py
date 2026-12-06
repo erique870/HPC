@@ -6,8 +6,10 @@ import argparse
 import csv
 import json
 import math
+import multiprocessing as mp
 import os
 from pathlib import Path
+import pickle
 import platform
 import statistics
 import time
@@ -25,7 +27,14 @@ for _var in VARS_THREADS_BLAS:
 
 import numpy as np
 
-from inferencia import contar_tarefas, prever_paralelo, prever_vetorizado
+from inferencia import (
+    _inicializar_worker,
+    _tarefa_vazia,
+    contar_tarefas,
+    observar_threads_workers,
+    prever_paralelo,
+    prever_vetorizado,
+)
 from mlp import ATOL, BASE, RTOL, carregar_modelo, prever_referencia
 
 
@@ -225,13 +234,21 @@ def salvar_csv(registros: list[dict], caminho: Path) -> None:
             writer.writerow(linha)
 
 
-def salvar_json(ambiente: dict, protocolo: dict, registros: list[dict], caminho: Path) -> None:
+def salvar_json(
+    ambiente: dict,
+    protocolo: dict,
+    registros: list[dict],
+    caminho: Path,
+    diagnostico_custos: dict | None = None,
+) -> None:
     caminho.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "ambiente": ambiente,
         "protocolo": protocolo,
         "resultados": registros,
     }
+    if diagnostico_custos:
+        payload["diagnostico_custos"] = diagnostico_custos
     caminho.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -252,6 +269,72 @@ def imprimir_tabela(registros: list[dict]) -> None:
         )
 
 
+def formatar_threads_efetivas(valor) -> str:
+    """Serializa observações de threads para uma célula de CSV/JSON."""
+    return valor if isinstance(valor, str) else json.dumps(valor, ensure_ascii=False)
+
+
+def medir_diagnostico_custos(
+    modelo,
+    entradas: np.ndarray,
+    *,
+    processos: int,
+    lote: int,
+    aquecimento: int,
+    repeticoes: int,
+) -> dict:
+    """Isola, com o mesmo protocolo, dois custos que compõem o ciclo paralelo.
+
+    - pool_vazio: cria um Pool spawn (com initializer do modelo), executa tarefas sem
+      cálculo (uma por lote) e encerra. Não envia dados de entrada.
+    - pickle_ida_volta: serializa e desserializa os lotes em um único processo, sem pipe
+      nem processos filhos.
+    Os componentes NÃO somam o ciclo completo: não incluem o pipe, o cálculo nos workers
+    nem a remontagem do resultado.
+    """
+    n = len(entradas)
+    tarefas = contar_tarefas(n, lote)
+    lotes = [np.asarray(entradas[i : i + lote]) for i in range(0, n, lote)]
+    ctx = mp.get_context("spawn")
+
+    def pool_vazio() -> None:
+        with ctx.Pool(
+            processes=processos, initializer=_inicializar_worker, initargs=(modelo,)
+        ) as pool:
+            pool.map(_tarefa_vazia, range(tarefas), chunksize=1)
+
+    def pickle_ida_volta() -> None:
+        for bloco in lotes:
+            pickle.loads(pickle.dumps(bloco, protocol=pickle.HIGHEST_PROTOCOL))
+
+    componentes = {}
+    for nome, fn in (
+        ("pool_vazio", pool_vazio),
+        ("pickle_ida_volta", pickle_ida_volta),
+    ):
+        for _ in range(aquecimento):
+            fn()
+        tempos = []
+        for _ in range(repeticoes):
+            inicio = time.perf_counter()
+            fn()
+            tempos.append(time.perf_counter() - inicio)
+        componentes[nome] = {
+            "tempos_individuais_s": tempos,
+            "mediana_s": statistics.median(tempos),
+            "minimo_s": min(tempos),
+            "maximo_s": max(tempos),
+        }
+    return {
+        "tamanho": n,
+        "processos": processos,
+        "lote": lote,
+        "tarefas": tarefas,
+        "bytes_entrada": int(entradas.nbytes),
+        "componentes": componentes,
+    }
+
+
 def executar_benchmark(
     *,
     conjuntos: list[str],
@@ -262,6 +345,7 @@ def executar_benchmark(
     tamanho_lote: int | None,
     saida_csv: Path,
     saida_json: Path,
+    diagnostico_custos: bool = False,
 ) -> tuple[dict, list[dict]]:
     if aquecimento < 0 or repeticoes <= 0:
         raise ValueError("aquecimento deve ser >= 0 e repeticoes > 0.")
@@ -273,13 +357,17 @@ def executar_benchmark(
     ambiente = coletar_ambiente()
     modelo = carregar_modelo()
     threads_solicitadas_str = json.dumps(ambiente["threads_solicitadas"], ensure_ascii=False)
-    threads_efetivas_str = (
-        json.dumps(ambiente["threads_efetivas"], ensure_ascii=False)
-        if not isinstance(ambiente["threads_efetivas"], str)
-        else ambiente["threads_efetivas"]
+    threads_efetivas_str = "observado no processo principal: " + formatar_threads_efetivas(
+        ambiente["threads_efetivas"]
+    )
+    ambiente["threads_efetivas_workers"] = observar_threads_workers(processos)
+    threads_efetivas_paralelo_str = (
+        "observado em processos filhos (pool separado, mesma configuração): "
+        + formatar_threads_efetivas(ambiente["threads_efetivas_workers"])
     )
 
     registros: list[dict] = []
+    diagnostico: dict[str, dict] = {}
     for nome in conjuntos:
         pasta = BASE / "dados" / nome
         entradas = np.load(pasta / "entradas.npy", allow_pickle=False)
@@ -350,9 +438,19 @@ def executar_benchmark(
                 tarefas=tarefas_paralelo,
                 tempos=tempos_par,
                 threads_solicitadas=threads_solicitadas_str,
-                threads_efetivas=threads_efetivas_str,
+                threads_efetivas=threads_efetivas_paralelo_str,
             )
         )
+
+        if diagnostico_custos:
+            diagnostico[nome] = medir_diagnostico_custos(
+                modelo,
+                entradas,
+                processos=processos,
+                lote=lote_paralelo,
+                aquecimento=aquecimento,
+                repeticoes=repeticoes,
+            )
 
     aplicar_speedup(registros)
 
@@ -372,7 +470,7 @@ def executar_benchmark(
     }
 
     salvar_csv(registros, saida_csv)
-    salvar_json(ambiente, protocolo, registros, saida_json)
+    salvar_json(ambiente, protocolo, registros, saida_json, diagnostico or None)
     return ambiente, registros
 
 
@@ -399,6 +497,11 @@ def main() -> None:
         default=None,
         help="Tamanho do lote no paralelo; padrão divide em max(4, 2*processos) tarefas.",
     )
+    parser.add_argument(
+        "--diagnostico-custos",
+        action="store_true",
+        help="Mede separadamente pool spawn vazio e pickle ida e volta (seção diagnostico_custos no JSON).",
+    )
     parser.add_argument("--saida-csv", type=Path, default=RESULTADOS_PADRAO / "benchmark.csv")
     parser.add_argument("--saida-json", type=Path, default=RESULTADOS_PADRAO / "benchmark.json")
     args = parser.parse_args()
@@ -412,6 +515,7 @@ def main() -> None:
         tamanho_lote=args.tamanho_lote,
         saida_csv=args.saida_csv,
         saida_json=args.saida_json,
+        diagnostico_custos=args.diagnostico_custos,
     )
     print(f"Ambiente: {ambiente['os']} | CPU: {ambiente['cpu']} | BLAS: {ambiente['blas']}")
     print()

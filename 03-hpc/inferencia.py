@@ -2,13 +2,63 @@
 
 import math
 import multiprocessing as mp
+import os
 
 import numpy as np
 
-from mlp import MLP, prever_oraculo, validar_entradas
+from mlp import MLP, validar_entradas
 
 
 _MODELO_WORKER: MLP | None = None
+
+
+def _calcular_sem_validacao(modelo: MLP, entradas: np.ndarray) -> np.ndarray:
+    """Núcleo das duas camadas afins; a validação é feita uma única vez pelo chamador."""
+    ocultos = np.dot(entradas, modelo.W1) + modelo.b1
+    return np.dot(ocultos, modelo.W2) + modelo.b2
+
+
+def _info_threads_local() -> list[dict] | str:
+    """Threads de BLAS observadas no processo atual via threadpoolctl."""
+    try:
+        from threadpoolctl import threadpool_info
+
+        pools = [
+            {
+                "user_api": item.get("user_api"),
+                "internal_api": item.get("internal_api"),
+                "num_threads": item.get("num_threads"),
+            }
+            for item in threadpool_info()
+        ]
+        return pools if pools else "não observável"
+    except Exception:
+        return "não observável"
+
+
+def _observar_threads_worker(_: int) -> tuple[int, list[dict] | str]:
+    """Executa no filho: devolve (pid, threads de BLAS observadas nele)."""
+    return os.getpid(), _info_threads_local()
+
+
+def observar_threads_workers(processos: int = 2) -> dict:
+    """Observa as threads de BLAS dentro de processos filhos criados com spawn.
+
+    Usa um pool separado, com a mesma configuração e o mesmo ambiente da inferência,
+    para não interferir nos tempos medidos. Retorna os PIDs efetivamente observados.
+    """
+    if processos <= 0:
+        raise ValueError("processos deve ser positivo.")
+    ctx = mp.get_context("spawn")
+    with ctx.Pool(processes=processos) as pool:
+        observacoes = pool.map(_observar_threads_worker, range(processos * 4), chunksize=1)
+    por_pid = {pid: info for pid, info in observacoes}
+    return {"pids_observados": len(por_pid), "processos": por_pid}
+
+
+def _tarefa_vazia(valor: int) -> int:
+    """Tarefa sem cálculo, usada para isolar o custo fixo do pool."""
+    return valor
 
 
 def _inicializar_worker(modelo: MLP) -> None:
@@ -22,7 +72,7 @@ def _executar_lote(tarefa: tuple[int, np.ndarray]) -> tuple[int, np.ndarray]:
     if _MODELO_WORKER is None:
         raise RuntimeError("Worker não inicializado com o modelo.")
     inicio, lote = tarefa
-    return inicio, prever_oraculo(_MODELO_WORKER, lote)
+    return inicio, _calcular_sem_validacao(_MODELO_WORKER, lote)
 
 
 def contar_tarefas(n_observacoes: int, tamanho_lote: int) -> int:
@@ -42,7 +92,7 @@ def prever_vetorizado(modelo: MLP, entradas: np.ndarray) -> np.ndarray:
     entradas_validadas = validar_entradas(modelo, entradas)
     if len(entradas_validadas) == 0:
         raise ValueError("As entradas devem conter ao menos uma observação.")
-    return prever_oraculo(modelo, entradas_validadas)
+    return _calcular_sem_validacao(modelo, entradas_validadas)
 
 
 def prever_paralelo(
