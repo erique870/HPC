@@ -56,6 +56,10 @@ Avaliada separadamente (reduz trabalho aritmético, não mede paralelismo):
 
 Como o preparo leva apenas `~3,7 µs`, ele é **amortizado já na primeira inferência** em todos os três tamanhos.
 
+![Memória RSS e Fusão Algébrica](resultados/fig_extensoes.png)
+
+*(Nota: a soma RSS de pai e filhos pode contar páginas compartilhadas mais de uma vez; ver ressalvas na Seção 2.)*
+
 ---
 
 ## 4. Reprodução
