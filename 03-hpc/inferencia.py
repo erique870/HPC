@@ -95,6 +95,53 @@ def prever_vetorizado(modelo: MLP, entradas: np.ndarray) -> np.ndarray:
     return _calcular_sem_validacao(modelo, entradas_validadas)
 
 
+def _executar_em_pool(
+    pool,
+    modelo: MLP,
+    entradas_validadas: np.ndarray,
+    tamanho_lote: int,
+) -> np.ndarray:
+    """Particiona entradas validadas em lotes, executa no pool e recompõe em ordem."""
+    n_observacoes = len(entradas_validadas)
+    tarefas = [
+        (inicio, np.asarray(entradas_validadas[inicio : min(inicio + tamanho_lote, n_observacoes)]))
+        for inicio in range(0, n_observacoes, tamanho_lote)
+    ]
+    resultados = pool.map(_executar_lote, tarefas)
+    saidas = np.empty((n_observacoes, modelo.outputs), dtype=np.float64)
+    for inicio, bloco in resultados:
+        saidas[inicio : inicio + len(bloco)] = bloco
+    return saidas
+
+
+def criar_pool_inferencia(modelo: MLP, *, processos: int = 2):
+    """Cria um Pool spawn já inicializado com os pesos do modelo para reutilização."""
+    if processos <= 0:
+        raise ValueError("processos deve ser positivo.")
+    ctx = mp.get_context("spawn")
+    return ctx.Pool(
+        processes=processos,
+        initializer=_inicializar_worker,
+        initargs=(modelo,),
+    )
+
+
+def prever_paralelo_em_pool(
+    pool,
+    modelo: MLP,
+    entradas: np.ndarray,
+    *,
+    tamanho_lote: int = 4096,
+) -> np.ndarray:
+    """Executa inferência paralela reutilizando um Pool spawn previamente inicializado."""
+    if tamanho_lote <= 0:
+        raise ValueError("tamanho_lote deve ser positivo.")
+    entradas_validadas = validar_entradas(modelo, entradas)
+    if len(entradas_validadas) == 0:
+        raise ValueError("As entradas devem conter ao menos uma observação.")
+    return _executar_em_pool(pool, modelo, entradas_validadas, tamanho_lote)
+
+
 def prever_paralelo(
     modelo: MLP,
     entradas: np.ndarray,
@@ -114,24 +161,29 @@ def prever_paralelo(
         raise ValueError("tamanho_lote deve ser positivo.")
 
     entradas_validadas = validar_entradas(modelo, entradas)
-    n_observacoes = len(entradas_validadas)
-    if n_observacoes == 0:
+    if len(entradas_validadas) == 0:
         raise ValueError("As entradas devem conter ao menos uma observação.")
 
-    tarefas = [
-        (inicio, np.asarray(entradas_validadas[inicio : min(inicio + tamanho_lote, n_observacoes)]))
-        for inicio in range(0, n_observacoes, tamanho_lote)
-    ]
+    with criar_pool_inferencia(modelo, processos=processos) as pool:
+        return _executar_em_pool(pool, modelo, entradas_validadas, tamanho_lote)
 
-    ctx = mp.get_context("spawn")
-    with ctx.Pool(
-        processes=processos,
-        initializer=_inicializar_worker,
-        initargs=(modelo,),
-    ) as pool:
-        resultados = pool.map(_executar_lote, tarefas)
 
-    saidas = np.empty((n_observacoes, modelo.outputs), dtype=np.float64)
-    for inicio, bloco in resultados:
-        saidas[inicio : inicio + len(bloco)] = bloco
-    return saidas
+def preparar_parametros_afins(modelo: MLP) -> tuple[np.ndarray, np.ndarray]:
+    """Funde as duas camadas afins sem ativação não linear em (w, b) equivalentes."""
+    w_efetivo = np.dot(modelo.W1, modelo.W2)
+    b_efetivo = np.dot(modelo.b1, modelo.W2) + modelo.b2
+    return w_efetivo, b_efetivo
+
+
+def prever_afim_vetorizado(
+    modelo: MLP,
+    entradas: np.ndarray,
+    *,
+    w_efetivo: np.ndarray,
+    b_efetivo: np.ndarray,
+) -> np.ndarray:
+    """Executa inferência vetorizada usando a forma fundida y = Xw + b."""
+    entradas_validadas = validar_entradas(modelo, entradas)
+    if len(entradas_validadas) == 0:
+        raise ValueError("As entradas devem conter ao menos uma observação.")
+    return np.dot(entradas_validadas, w_efetivo) + b_efetivo

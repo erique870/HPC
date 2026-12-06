@@ -40,6 +40,9 @@ modelo/modelo.npz + dados/{pequeno,medio,grande}/entradas.npy
 | `03-hpc/resultados/benchmark.csv` | Tabela consolidada das medições oficiais (9 linhas: 3 estratégias × 3 tamanhos). |
 | `03-hpc/resultados/benchmark.json` | Registro completo com ambiente, threads observadas no pai e nos filhos, protocolo, tempos individuais e seção `diagnostico_custos`. |
 | `03-hpc/RELATORIO.md` | Relatório técnico (até 2 páginas) com ambiente, protocolo, tabela comparativa, análise (medido vs. hipótese), recomendação e limitações. |
+| `03-hpc/extensoes.py` | Experimentos opcionais: pool reutilizado vs. ciclo completo, 4 processos, variação de lotes, RSS (`psutil`) e fusão `y = Xw + b`. |
+| `03-hpc/test_extensoes.py` | Testes de correção e integração para pool reutilizado, 4 processos, fusão afim e geração de `extensoes.{csv,json}`. |
+| `03-hpc/EXTENSOES.md` | Resumo dos resultados e ressalvas das 4 extensões opcionais (`resultados/extensoes.{csv,json}`). |
 | `DECISOES.md` | Histórico das decisões técnicas e suas justificativas ao longo do desenvolvimento. |
 
 ---
@@ -102,6 +105,13 @@ env OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_TH
   --aquecimento 1 \
   --repeticoes 5 \
   --diagnostico-custos
+```
+
+Para executar as extensões opcionais (gerando `03-hpc/resultados/extensoes.csv` e `extensoes.json`):
+
+```bash
+env OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+  uv run --frozen python 03-hpc/extensoes.py --aquecimento 1 --repeticoes 5
 ```
 
 *(A referência escalar em `grande` leva cerca de 2 minutos para 1 aquecimento + 5 repetições. Para uma rodada rápida, omita `--conjuntos-referencia` para medir a escalar apenas em `pequeno`.)*

@@ -1,0 +1,1122 @@
+{
+  "ambiente": {
+    "os": "Linux-7.0.0-44-generic-x86_64-desconhecido-with-glibc2.43",
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+    "cpu_count_logico": 32,
+    "python": "3.12.16",
+    "numpy": "2.2.6",
+    "blas": "scipy-openblas 0.3.29",
+    "threads_solicitadas": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "threads_efetivas": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1
+      }
+    ],
+    "threads_efetivas_workers_por_n_processos": {
+      "2": {
+        "pids_observados": 1,
+        "processos": {
+          "48": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1
+            }
+          ]
+        }
+      },
+      "4": {
+        "pids_observados": 3,
+        "processos": {
+          "52": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1
+            }
+          ],
+          "55": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1
+            }
+          ],
+          "53": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "protocolo": {
+    "relogio": "time.perf_counter",
+    "aquecimento": 1,
+    "repeticoes": 5,
+    "processos_testados": [
+      2,
+      4
+    ],
+    "divisores_lote": [
+      4,
+      8,
+      16
+    ],
+    "ressalvas_memoria": [
+      "A soma RSS de pai e filhos pode contar páginas compartilhadas mais de uma vez.",
+      "Picos curtos abaixo do intervalo de amostragem podem escapar.",
+      "Alocadores de memória podem reter páginas entre chamadas.",
+      "Todos os cenários usam o mesmo histórico de aquecimento prévio; não interpretar o total como memória exclusiva do cálculo."
+    ]
+  },
+  "paralelismo_e_lotes": [
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "vetorizada_1p",
+      "processos": 1,
+      "lote": 1000,
+      "tarefas": 1,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado no processo principal: [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]",
+      "tempos_individuais_s": [
+        0.0003768739989027381,
+        0.0001615210003365064,
+        0.00015740900016680826,
+        0.00015715799963800237,
+        0.00015268000061041676
+      ],
+      "mediana_s": 0.00015740900016680826,
+      "minimo_s": 0.00015268000061041676,
+      "maximo_s": 0.0003768739989027381,
+      "latencia_ms": 0.15740900016680826,
+      "throughput_obs_s": 6352876.893572081,
+      "speedup_vs_vetorizada_1p": 1.0
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 2,
+      "lote": 250,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.06637780200071575,
+        0.06999682999958168,
+        0.0690295119984512,
+        0.06810728599884897,
+        0.06642948399894522
+      ],
+      "mediana_s": 0.06810728599884897,
+      "minimo_s": 0.06637780200071575,
+      "maximo_s": 0.06999682999958168,
+      "latencia_ms": 68.10728599884897,
+      "throughput_obs_s": 14682.716912503316,
+      "speedup_vs_vetorizada_1p": 0.002311191788929433
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "pool_reutilizado",
+      "processos": 2,
+      "lote": 250,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.0004661840011976892,
+        0.00025731699861353263,
+        0.0002612490006868029,
+        0.00026931799948215485,
+        0.00023495900131820235
+      ],
+      "mediana_s": 0.0002612490006868029,
+      "minimo_s": 0.00023495900131820235,
+      "maximo_s": 0.0004661840011976892,
+      "latencia_ms": 0.2612490006868029,
+      "throughput_obs_s": 3827765.837844659,
+      "speedup_vs_vetorizada_1p": 0.6025247934077929
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 2,
+      "lote": 125,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.06937525900139008,
+        0.07160114100042847,
+        0.06875039599981392,
+        0.07089885700042942,
+        0.06842557699928875
+      ],
+      "mediana_s": 0.06937525900139008,
+      "minimo_s": 0.06842557699928875,
+      "maximo_s": 0.07160114100042847,
+      "latencia_ms": 69.37525900139008,
+      "throughput_obs_s": 14414.360600512684,
+      "speedup_vs_vetorizada_1p": 0.002268950090170535
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "pool_reutilizado",
+      "processos": 2,
+      "lote": 125,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.00046858599853294436,
+        0.00043078800081275403,
+        0.0003825309995590942,
+        0.0003179849991283845,
+        0.00032523099980608094
+      ],
+      "mediana_s": 0.0003825309995590942,
+      "minimo_s": 0.0003179849991283845,
+      "maximo_s": 0.00046858599853294436,
+      "latencia_ms": 0.3825309995590942,
+      "throughput_obs_s": 2614167.220833348,
+      "speedup_vs_vetorizada_1p": 0.4114934485002212
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 2,
+      "lote": 63,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.0641664890008542,
+        0.06537079499867104,
+        0.062986932000058,
+        0.06521991900081048,
+        0.07065229600084422
+      ],
+      "mediana_s": 0.06521991900081048,
+      "minimo_s": 0.062986932000058,
+      "maximo_s": 0.07065229600084422,
+      "latencia_ms": 65.21991900081048,
+      "throughput_obs_s": 15332.739066842036,
+      "speedup_vs_vetorizada_1p": 0.0024135111263301656
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "pool_reutilizado",
+      "processos": 2,
+      "lote": 63,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.0005026710005040513,
+        0.0003936579996661749,
+        0.00034478500128898304,
+        0.000334458998622722,
+        0.00030665600024804007
+      ],
+      "mediana_s": 0.00034478500128898304,
+      "minimo_s": 0.00030665600024804007,
+      "maximo_s": 0.0005026710005040513,
+      "latencia_ms": 0.34478500128898304,
+      "throughput_obs_s": 2900358.1833939627,
+      "speedup_vs_vetorizada_1p": 0.45654248177366397
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 4,
+      "lote": 250,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.07093706500018016,
+        0.0692975709989696,
+        0.06682038899998588,
+        0.06728578599904722,
+        0.06331679599861673
+      ],
+      "mediana_s": 0.06728578599904722,
+      "minimo_s": 0.06331679599861673,
+      "maximo_s": 0.07093706500018016,
+      "latencia_ms": 67.28578599904722,
+      "throughput_obs_s": 14861.979913769012,
+      "speedup_vs_vetorizada_1p": 0.0023394093987255675
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "pool_reutilizado",
+      "processos": 4,
+      "lote": 250,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.0006637080005020835,
+        0.0008409540005231975,
+        0.0007448480009770719,
+        0.0006265520005399594,
+        0.0006715960007568356
+      ],
+      "mediana_s": 0.0006715960007568356,
+      "minimo_s": 0.0006265520005399594,
+      "maximo_s": 0.0008409540005231975,
+      "latencia_ms": 0.6715960007568356,
+      "throughput_obs_s": 1488990.4032678562,
+      "speedup_vs_vetorizada_1p": 0.23438049063636585
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 4,
+      "lote": 125,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.06795990099999472,
+        0.06369325500054401,
+        0.06995566800105735,
+        0.06576536299871805,
+        0.06658232100016903
+      ],
+      "mediana_s": 0.06658232100016903,
+      "minimo_s": 0.06369325500054401,
+      "maximo_s": 0.06995566800105735,
+      "latencia_ms": 66.58232100016903,
+      "throughput_obs_s": 15019.00181577421,
+      "speedup_vs_vetorizada_1p": 0.002364126059324496
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "pool_reutilizado",
+      "processos": 4,
+      "lote": 125,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.0008829720009089215,
+        0.0005416290005086921,
+        0.00035801900048682,
+        0.0003566270006558625,
+        0.00031983599910745397
+      ],
+      "mediana_s": 0.00035801900048682,
+      "minimo_s": 0.00031983599910745397,
+      "maximo_s": 0.0008829720009089215,
+      "latencia_ms": 0.35801900048682,
+      "throughput_obs_s": 2793147.8458971167,
+      "speedup_vs_vetorizada_1p": 0.43966660974073934
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 4,
+      "lote": 63,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.06931095300024026,
+        0.06624446299974807,
+        0.06933162699897366,
+        0.0777958189992205,
+        0.07183458200051973
+      ],
+      "mediana_s": 0.06933162699897366,
+      "minimo_s": 0.06624446299974807,
+      "maximo_s": 0.0777958189992205,
+      "latencia_ms": 69.33162699897366,
+      "throughput_obs_s": 14423.431892270512,
+      "speedup_vs_vetorizada_1p": 0.0022703779931363566
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "modo": "pool_reutilizado",
+      "processos": 4,
+      "lote": 63,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.0013177050004742341,
+        0.001053429999956279,
+        0.0011116109999420587,
+        0.0008932209984777728,
+        0.0010486369992577238
+      ],
+      "mediana_s": 0.001053429999956279,
+      "minimo_s": 0.0008932209984777728,
+      "maximo_s": 0.0013177050004742341,
+      "latencia_ms": 1.053429999956279,
+      "throughput_obs_s": 949279.9711812872,
+      "speedup_vs_vetorizada_1p": 0.14942521114202298
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "vetorizada_1p",
+      "processos": 1,
+      "lote": 10000,
+      "tarefas": 1,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado no processo principal: [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]",
+      "tempos_individuais_s": [
+        0.0018017720012721838,
+        0.0022093130010034656,
+        0.0017987810006161453,
+        0.001710540000203764,
+        0.0016614039996056817
+      ],
+      "mediana_s": 0.0017987810006161453,
+      "minimo_s": 0.0016614039996056817,
+      "maximo_s": 0.0022093130010034656,
+      "latencia_ms": 1.7987810006161453,
+      "throughput_obs_s": 5559320.449001102,
+      "speedup_vs_vetorizada_1p": 1.0
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 2,
+      "lote": 2500,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.06892709599924274,
+        0.06953137500022422,
+        0.07511056300063501,
+        0.07155753299957723,
+        0.07181834500079276
+      ],
+      "mediana_s": 0.07155753299957723,
+      "minimo_s": 0.06892709599924274,
+      "maximo_s": 0.07511056300063501,
+      "latencia_ms": 71.55753299957723,
+      "throughput_obs_s": 139747.69085539997,
+      "speedup_vs_vetorizada_1p": 0.025137549119067206
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "pool_reutilizado",
+      "processos": 2,
+      "lote": 2500,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.006578014999831794,
+        0.005732142000852036,
+        0.005889083000511164,
+        0.006745593000232475,
+        0.004412567001054413
+      ],
+      "mediana_s": 0.005889083000511164,
+      "minimo_s": 0.004412567001054413,
+      "maximo_s": 0.006745593000232475,
+      "latencia_ms": 5.889083000511164,
+      "throughput_obs_s": 1698057.2355886332,
+      "speedup_vs_vetorizada_1p": 0.30544330933356073
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 2,
+      "lote": 1250,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.07075749500108941,
+        0.07059646200104908,
+        0.0683635969999159,
+        0.07296094099910988,
+        0.07300614300038433
+      ],
+      "mediana_s": 0.07075749500108941,
+      "minimo_s": 0.0683635969999159,
+      "maximo_s": 0.07300614300038433,
+      "latencia_ms": 70.75749500108941,
+      "throughput_obs_s": 141327.78442546667,
+      "speedup_vs_vetorizada_1p": 0.025421773348370383
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "pool_reutilizado",
+      "processos": 2,
+      "lote": 1250,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.005022553999879165,
+        0.004925012999592582,
+        0.004980530000466388,
+        0.0050418120008544065,
+        0.004988071999832755
+      ],
+      "mediana_s": 0.004988071999832755,
+      "minimo_s": 0.004925012999592582,
+      "maximo_s": 0.0050418120008544065,
+      "latencia_ms": 4.988071999832755,
+      "throughput_obs_s": 2004782.6094601862,
+      "speedup_vs_vetorizada_1p": 0.36061648682626407
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 2,
+      "lote": 625,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.07177848300125333,
+        0.06666275600036897,
+        0.06953215100111265,
+        0.07368946300084644,
+        0.07724588199926075
+      ],
+      "mediana_s": 0.07177848300125333,
+      "minimo_s": 0.06666275600036897,
+      "maximo_s": 0.07724588199926075,
+      "latencia_ms": 71.77848300125333,
+      "throughput_obs_s": 139317.51664109965,
+      "speedup_vs_vetorizada_1p": 0.02506017019870337
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "pool_reutilizado",
+      "processos": 2,
+      "lote": 625,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.005558266000662115,
+        0.004556768999464111,
+        0.0033444470009271754,
+        0.002751302999968175,
+        0.0027490379998198478
+      ],
+      "mediana_s": 0.0033444470009271754,
+      "minimo_s": 0.0027490379998198478,
+      "maximo_s": 0.005558266000662115,
+      "latencia_ms": 3.3444470009271754,
+      "throughput_obs_s": 2990030.9370211926,
+      "speedup_vs_vetorizada_1p": 0.5378410840768212
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 4,
+      "lote": 2500,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.07561156999872765,
+        0.0689323719998356,
+        0.07155254099961894,
+        0.07124470400049177,
+        0.07480441499865265
+      ],
+      "mediana_s": 0.07155254099961894,
+      "minimo_s": 0.0689323719998356,
+      "maximo_s": 0.07561156999872765,
+      "latencia_ms": 71.55254099961894,
+      "throughput_obs_s": 139757.4406204981,
+      "speedup_vs_vetorizada_1p": 0.025139302888289108
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "pool_reutilizado",
+      "processos": 4,
+      "lote": 2500,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.007238484999106731,
+        0.006731360999765457,
+        0.007249192000017501,
+        0.006855968998934259,
+        0.006484010998974554
+      ],
+      "mediana_s": 0.006855968998934259,
+      "minimo_s": 0.006484010998974554,
+      "maximo_s": 0.007249192000017501,
+      "latencia_ms": 6.855968998934259,
+      "throughput_obs_s": 1458583.0247415751,
+      "speedup_vs_vetorizada_1p": 0.26236714327263744
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 4,
+      "lote": 1250,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.07528308899964031,
+        0.07103939199987508,
+        0.07354794400089304,
+        0.06731689099979121,
+        0.07690919200103963
+      ],
+      "mediana_s": 0.07354794400089304,
+      "minimo_s": 0.06731689099979121,
+      "maximo_s": 0.07690919200103963,
+      "latencia_ms": 73.54794400089304,
+      "throughput_obs_s": 135965.7314129485,
+      "speedup_vs_vetorizada_1p": 0.024457257440048955
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "pool_reutilizado",
+      "processos": 4,
+      "lote": 1250,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.0030577950001315912,
+        0.002708691999941948,
+        0.002606385000035516,
+        0.002605432999189361,
+        0.0024540680005884496
+      ],
+      "mediana_s": 0.002606385000035516,
+      "minimo_s": 0.0024540680005884496,
+      "maximo_s": 0.0030577950001315912,
+      "latencia_ms": 2.606385000035516,
+      "throughput_obs_s": 3836731.7184006716,
+      "speedup_vs_vetorizada_1p": 0.6901440119520463
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 4,
+      "lote": 625,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.07678363000013633,
+        0.07293381300041801,
+        0.07319193600051221,
+        0.07977323600061936,
+        0.08088276399939787
+      ],
+      "mediana_s": 0.07678363000013633,
+      "minimo_s": 0.07293381300041801,
+      "maximo_s": 0.08088276399939787,
+      "latencia_ms": 76.78363000013633,
+      "throughput_obs_s": 130236.09329204995,
+      "speedup_vs_vetorizada_1p": 0.023426621020821128
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "modo": "pool_reutilizado",
+      "processos": 4,
+      "lote": 625,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.005103995999888866,
+        0.005028902000049129,
+        0.003611491001720424,
+        0.0032356439987779595,
+        0.004666402001021197
+      ],
+      "mediana_s": 0.004666402001021197,
+      "minimo_s": 0.0032356439987779595,
+      "maximo_s": 0.005103995999888866,
+      "latencia_ms": 4.666402001021197,
+      "throughput_obs_s": 2142978.67989333,
+      "speedup_vs_vetorizada_1p": 0.3854749334117591
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "vetorizada_1p",
+      "processos": 1,
+      "lote": 100000,
+      "tarefas": 1,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado no processo principal: [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]",
+      "tempos_individuais_s": [
+        0.020246652000423637,
+        0.017566153001098428,
+        0.02022691899946949,
+        0.01785342400035006,
+        0.019908494999981485
+      ],
+      "mediana_s": 0.019908494999981485,
+      "minimo_s": 0.017566153001098428,
+      "maximo_s": 0.020246652000423637,
+      "latencia_ms": 19.908494999981485,
+      "throughput_obs_s": 5022981.395635029,
+      "speedup_vs_vetorizada_1p": 1.0
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 2,
+      "lote": 25000,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.1132782730001054,
+        0.11593626600006246,
+        0.11024900800111936,
+        0.13903959000163013,
+        0.13249839500167582
+      ],
+      "mediana_s": 0.11593626600006246,
+      "minimo_s": 0.11024900800111936,
+      "maximo_s": 0.13903959000163013,
+      "latencia_ms": 115.93626600006246,
+      "throughput_obs_s": 862542.8733399619,
+      "speedup_vs_vetorizada_1p": 0.17171930481158293
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "pool_reutilizado",
+      "processos": 2,
+      "lote": 25000,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.06470373299998755,
+        0.06056127100055164,
+        0.0608028260012361,
+        0.06715210299989849,
+        0.06157424299999548
+      ],
+      "mediana_s": 0.06157424299999548,
+      "minimo_s": 0.06056127100055164,
+      "maximo_s": 0.06715210299989849,
+      "latencia_ms": 61.57424299999548,
+      "throughput_obs_s": 1624055.6948464205,
+      "speedup_vs_vetorizada_1p": 0.3233250468054142
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 2,
+      "lote": 12500,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.11570488200050022,
+        0.11345086099936452,
+        0.10662959799992677,
+        0.1240501989996119,
+        0.11016481800106703
+      ],
+      "mediana_s": 0.11345086099936452,
+      "minimo_s": 0.10662959799992677,
+      "maximo_s": 0.1240501989996119,
+      "latencia_ms": 113.45086099936452,
+      "throughput_obs_s": 881438.8812841194,
+      "speedup_vs_vetorizada_1p": 0.17548121560834165
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "pool_reutilizado",
+      "processos": 2,
+      "lote": 12500,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.0454604679998738,
+        0.047935571001289645,
+        0.04718818000037572,
+        0.04671303000031912,
+        0.04691732100036461
+      ],
+      "mediana_s": 0.04691732100036461,
+      "minimo_s": 0.0454604679998738,
+      "maximo_s": 0.047935571001289645,
+      "latencia_ms": 46.91732100036461,
+      "throughput_obs_s": 2131408.994968465,
+      "speedup_vs_vetorizada_1p": 0.4243314531924525
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 2,
+      "lote": 6250,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.10712281499945675,
+        0.1139501849993394,
+        0.11671672299962665,
+        0.11242528299953847,
+        0.10566712499894493
+      ],
+      "mediana_s": 0.11242528299953847,
+      "minimo_s": 0.10566712499894493,
+      "maximo_s": 0.11671672299962665,
+      "latencia_ms": 112.42528299953847,
+      "throughput_obs_s": 889479.6377822818,
+      "speedup_vs_vetorizada_1p": 0.177082009213739
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "pool_reutilizado",
+      "processos": 2,
+      "lote": 6250,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 1, \"processos\": {\"48\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.052519038999889744,
+        0.047554816999763716,
+        0.047409949998836964,
+        0.046021349999136874,
+        0.04688057300154469
+      ],
+      "mediana_s": 0.047409949998836964,
+      "minimo_s": 0.046021349999136874,
+      "maximo_s": 0.052519038999889744,
+      "latencia_ms": 47.409949998836964,
+      "throughput_obs_s": 2109261.874405123,
+      "speedup_vs_vetorizada_1p": 0.41992229480245963
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 4,
+      "lote": 25000,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.11701594300029683,
+        0.11432200399940484,
+        0.11464645699925313,
+        0.1155803220008238,
+        0.11633577499924286
+      ],
+      "mediana_s": 0.1155803220008238,
+      "minimo_s": 0.11432200399940484,
+      "maximo_s": 0.11701594300029683,
+      "latencia_ms": 115.5803220008238,
+      "throughput_obs_s": 865199.1815638586,
+      "speedup_vs_vetorizada_1p": 0.17224813580152154
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "pool_reutilizado",
+      "processos": 4,
+      "lote": 25000,
+      "tarefas": 4,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.05656477999946219,
+        0.0603290230010316,
+        0.06003335000059451,
+        0.060483819999717525,
+        0.06207542999982252
+      ],
+      "mediana_s": 0.0603290230010316,
+      "minimo_s": 0.05656477999946219,
+      "maximo_s": 0.06207542999982252,
+      "latencia_ms": 60.3290230010316,
+      "throughput_obs_s": 1657576.9841041523,
+      "speedup_vs_vetorizada_1p": 0.32999863100121907
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 4,
+      "lote": 12500,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.11435703299866873,
+        0.10843071899944334,
+        0.10403314699942712,
+        0.11012943999958225,
+        0.10808173500117846
+      ],
+      "mediana_s": 0.10843071899944334,
+      "minimo_s": 0.10403314699942712,
+      "maximo_s": 0.11435703299866873,
+      "latencia_ms": 108.43071899944334,
+      "throughput_obs_s": 922247.8733218893,
+      "speedup_vs_vetorizada_1p": 0.1836056717477239
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "pool_reutilizado",
+      "processos": 4,
+      "lote": 12500,
+      "tarefas": 8,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.0465593879998778,
+        0.04790445000071486,
+        0.04807566300041799,
+        0.059151229999770294,
+        0.0543769659998361
+      ],
+      "mediana_s": 0.04807566300041799,
+      "minimo_s": 0.0465593879998778,
+      "maximo_s": 0.059151229999770294,
+      "latencia_ms": 48.07566300041799,
+      "throughput_obs_s": 2080054.5173787943,
+      "speedup_vs_vetorizada_1p": 0.4141075495892463
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "ciclo_completo_spawn",
+      "processos": 4,
+      "lote": 6250,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.11968878699917695,
+        0.125807304000773,
+        0.11460379799973452,
+        0.11360315499950957,
+        0.11608729900035542
+      ],
+      "mediana_s": 0.11608729900035542,
+      "minimo_s": 0.11360315499950957,
+      "maximo_s": 0.125807304000773,
+      "latencia_ms": 116.08729900035542,
+      "throughput_obs_s": 861420.6796188258,
+      "speedup_vs_vetorizada_1p": 0.17149589293072046
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "modo": "pool_reutilizado",
+      "processos": 4,
+      "lote": 6250,
+      "tarefas": 16,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "observado em processos filhos (pool separado, mesma configuração): {\"pids_observados\": 3, \"processos\": {\"52\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"55\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}], \"53\": [{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]}}",
+      "tempos_individuais_s": [
+        0.06365254400043341,
+        0.06367617599971709,
+        0.05245533000015712,
+        0.055640925998886814,
+        0.07703801999923598
+      ],
+      "mediana_s": 0.06365254400043341,
+      "minimo_s": 0.05245533000015712,
+      "maximo_s": 0.07703801999923598,
+      "latencia_ms": 63.65254400043341,
+      "throughput_obs_s": 1571029.1170659119,
+      "speedup_vs_vetorizada_1p": 0.31276825321932034
+    }
+  ],
+  "memoria_rss": [
+    {
+      "cenario": "vetorizada_1p (grande)",
+      "duracao_s": 0.02109772299991164,
+      "intervalo_amostragem_s": 0.005,
+      "n_amostras": 6,
+      "aquecimentos_previos": 1,
+      "baseline_rss_bytes": 190300160,
+      "pico_rss_bytes": 224043008,
+      "delta_rss_bytes": 33742848,
+      "baseline_rss_mb": 190.30016,
+      "pico_rss_mb": 224.043008,
+      "delta_rss_mb": 33.742848
+    },
+    {
+      "cenario": "ciclo_completo_2p_lote_25000 (grande)",
+      "duracao_s": 0.12338066099982825,
+      "intervalo_amostragem_s": 0.005,
+      "n_amostras": 24,
+      "aquecimentos_previos": 1,
+      "baseline_rss_bytes": 215207936,
+      "pico_rss_bytes": 352448512,
+      "delta_rss_bytes": 137240576,
+      "baseline_rss_mb": 215.207936,
+      "pico_rss_mb": 352.448512,
+      "delta_rss_mb": 137.240576
+    },
+    {
+      "cenario": "ciclo_completo_4p_lote_12500 (grande)",
+      "duracao_s": 0.1109825469993666,
+      "intervalo_amostragem_s": 0.005,
+      "n_amostras": 21,
+      "aquecimentos_previos": 1,
+      "baseline_rss_bytes": 228098048,
+      "pico_rss_bytes": 453472256,
+      "delta_rss_bytes": 225374208,
+      "baseline_rss_mb": 228.098048,
+      "pico_rss_mb": 453.472256,
+      "delta_rss_mb": 225.374208
+    },
+    {
+      "cenario": "pool_reutilizado_2p_lote_25000 (grande)",
+      "duracao_s": 0.07186684999942372,
+      "intervalo_amostragem_s": 0.005,
+      "n_amostras": 14,
+      "aquecimentos_previos": 1,
+      "baseline_rss_bytes": 321282048,
+      "pico_rss_bytes": 357531648,
+      "delta_rss_bytes": 36249600,
+      "baseline_rss_mb": 321.282048,
+      "pico_rss_mb": 357.531648,
+      "delta_rss_mb": 36.2496
+    }
+  ],
+  "fusao_afim": {
+    "preparo_parametros_afins": {
+      "tempos_individuais_s": [
+        6.293001206358895e-06,
+        4.2239989852532744e-06,
+        3.7239988159853965e-06,
+        3.4929998946608976e-06,
+        3.3940013963729143e-06
+      ],
+      "mediana_ms": 0.0037239988159853965,
+      "minimo_ms": 0.0033940013963729143,
+      "maximo_ms": 0.006293001206358895
+    },
+    "comparacoes": [
+      {
+        "conjunto": "pequeno",
+        "tamanho": 1000,
+        "mediana_2_camadas_ms": 0.23872999918239657,
+        "mediana_afim_ms": 0.027134001356898807,
+        "speedup_fusao_sobre_2_camadas": 8.79818630663183,
+        "economia_por_inferencia_ms": 0.21159599782549776,
+        "inferencias_para_amortizar_preparo": 1,
+        "tempos_2_camadas_s": [
+          0.0002420820001134416,
+          0.00023872999918239657,
+          0.00023662999956286512,
+          0.0002420149994577514,
+          0.00023637899903405923
+        ],
+        "tempos_afim_s": [
+          2.9570001061074436e-05,
+          2.7506001060828567e-05,
+          2.6906998755293898e-05,
+          2.7134001356898807e-05,
+          2.6636000256985426e-05
+        ]
+      },
+      {
+        "conjunto": "medio",
+        "tamanho": 10000,
+        "mediana_2_camadas_ms": 1.077171000360977,
+        "mediana_afim_ms": 0.18219300000055227,
+        "speedup_fusao_sobre_2_camadas": 5.912252393657889,
+        "economia_por_inferencia_ms": 0.8949780003604246,
+        "inferencias_para_amortizar_preparo": 1,
+        "tempos_2_camadas_s": [
+          0.0010881920006795553,
+          0.001057718000083696,
+          0.0010780960001284257,
+          0.0010695279997889884,
+          0.001077171000360977
+        ],
+        "tempos_afim_s": [
+          0.00018173499847762287,
+          0.0001851640008680988,
+          0.00017753300016920548,
+          0.00018219300000055227,
+          0.0001838019998103846
+        ]
+      },
+      {
+        "conjunto": "grande",
+        "tamanho": 100000,
+        "mediana_2_camadas_ms": 19.17981000042346,
+        "mediana_afim_ms": 5.053726999904029,
+        "speedup_fusao_sobre_2_camadas": 3.795181259452219,
+        "economia_por_inferencia_ms": 14.12608300051943,
+        "inferencias_para_amortizar_preparo": 1,
+        "tempos_2_camadas_s": [
+          0.018623386000399478,
+          0.018878061999203055,
+          0.020994524000343517,
+          0.01917981000042346,
+          0.021436506000100053
+        ],
+        "tempos_afim_s": [
+          0.0055919729984452715,
+          0.005053726999904029,
+          0.004732625000542612,
+          0.005205571000260534,
+          0.004830507999940892
+        ]
+      }
+    ]
+  }
+}
