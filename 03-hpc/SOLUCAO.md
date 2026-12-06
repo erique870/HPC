@@ -1,10 +1,35 @@
 # Guia da Solução — Desafio 03 (Inferência e Paralelização em CPU)
 
-Este documento descreve os arquivos criados para a solução, os parâmetros disponíveis e os comandos para reproduzir os testes e o benchmark a partir da raiz do repositório. Os arquivos originais do kit (incluindo `README.md` e `03-hpc/README.md`) foram preservados intactos conforme `MANIFESTO.json`.
+Este documento descreve os arquivos criados para a solução, os parâmetros disponíveis e os comandos para reproduzir os testes e o benchmark a partir da raiz do repositório. Os arquivos técnicos originais do kit em `03-hpc/` (incluindo `03-hpc/README.md`, `mlp.py`, `modelo/`, `dados/exemplo/`, geradores e `test_hpc.py`) foram preservados intactos conforme `MANIFESTO.json`; o `README.md` da raiz foi expandido para atender ao checklist de apresentação do projeto.
 
 ---
 
-## 1. Mapa dos arquivos da solução
+## 1. Arquitetura e fluxo de dados
+
+```text
+modelo/modelo.npz + dados/{pequeno,medio,grande}/entradas.npy
+        │
+        ▼
+  03-hpc/mlp.py  (carregar_modelo, validar_entradas, prever_referencia)
+        │
+        ▼
+  03-hpc/inferencia.py
+   ├── prever_vetorizado(modelo, X)       ──▶ 1 processo, NumPy/BLAS (num_threads=1)
+   └── prever_paralelo(modelo, X, 2p)     ──▶ multiprocessing "spawn"
+                                                ├── _inicializar_worker: envia pesos 1x/filho
+                                                ├── Pool.map(_executar_lote): ceil(n/lote) via IPC
+                                                └── recompõe saídas (n, 1) na ordem original
+        │
+        ▼
+  03-hpc/benchmark.py  (time.perf_counter, threadpoolctl no pai e filhos, --diagnostico-custos)
+        │
+        ▼
+  03-hpc/resultados/{benchmark.csv, benchmark.json} ──▶ 03-hpc/RELATORIO.md
+```
+
+---
+
+## 2. Mapa dos arquivos da solução
 
 | Arquivo | Papel |
 | --- | --- |
@@ -19,7 +44,7 @@ Este documento descreve os arquivos criados para a solução, os parâmetros dis
 
 ---
 
-## 2. Preparação do ambiente e geração dos dados
+## 3. Preparação do ambiente e geração dos dados
 
 Execute os comandos a partir da raiz do repositório (onde estão `pyproject.toml` e `uv.lock`):
 
@@ -38,7 +63,7 @@ uv run --frozen python 03-hpc/gerar_entradas.py --rows 100000 --seed 2027 --outp
 
 ---
 
-## 3. Execução dos testes
+## 4. Execução dos testes
 
 Executa os 24 testes (`test_hpc.py` do kit + `test_inferencia.py` + `test_benchmark.py`) com 1 thread BLAS por processo:
 
@@ -49,7 +74,24 @@ env OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_TH
 
 ---
 
-## 4. Execução do benchmark e parâmetros
+## 5. Demo Guide (execução rápida ponta a ponta)
+
+Para validar correção e inspecionar a execução completa em poucos segundos (sem sobrescrever `03-hpc/resultados/`):
+
+```bash
+env OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+  uv run --frozen python 03-hpc/benchmark.py \
+  --conjuntos pequeno \
+  --aquecimento 1 \
+  --repeticoes 2 \
+  --diagnostico-custos \
+  --saida-csv /tmp/demo.csv \
+  --saida-json /tmp/demo.json
+```
+
+---
+
+## 6. Execução do benchmark oficial e parâmetros
 
 ### Comando oficial (reproduz `benchmark.csv` e `benchmark.json`)
 
@@ -80,7 +122,7 @@ env OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_TH
 
 ---
 
-## 5. Uso programático da função de inferência
+## 7. Uso programático da função de inferência
 
 ```python
 import sys
