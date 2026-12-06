@@ -1,0 +1,102 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{lmodern}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist[itemize]{leftmargin=1.3em, itemsep=2pt, topsep=2pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=2pt, topsep=2pt, parsep=0pt}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+
+{\large\bfseries Relatório Técnico — Desafio 03: Inferência e Paralelização em CPU}
+
+\vspace{2pt}
+\hrule
+\vspace{4pt}
+
+\section*{1. Ambiente}
+\begin{itemize}
+  \item \textbf{SO / CPU:} \code{Linux-7.0.0-44-generic-x86\_64} $|$ \code{13th Gen Intel(R) Core(TM) i9-13900K} (32 núcleos lógicos; CPU híbrida com núcleos P e E, \textbf{sem fixação de núcleo}).
+  \item \textbf{Software:} Python \code{3.12.16}, NumPy \code{2.2.6}, BLAS \code{scipy-openblas 0.3.29} (versões travadas em \code{uv.lock}).
+  \item \textbf{Threads BLAS:} solicitadas \code{1} (\code{OPENBLAS\_NUM\_THREADS}, \code{MKL\_NUM\_THREADS}, \code{OMP\_NUM\_THREADS}, \code{VECLIB\_MAXIMUM\_THREADS}, \code{NUMEXPR\_NUM\_THREADS}, definidas antes de importar NumPy). Efetivas: \code{openblas} com \code{num\_threads=1}, \textbf{observado no processo principal} (estratégias de 1 processo) e \textbf{em 2 processos filhos} (\code{spawn}). Os filhos foram observados em um \emph{pool separado} com a mesma configuração, e não dentro do pool cronometrado.
+\end{itemize}
+
+\section*{2. Protocolo}
+\begin{itemize}
+  \item \textbf{Dados:} modelo fornecido ($64 \rightarrow 32 \rightarrow 1$, \code{float64}, ativação identidade); entradas sintéticas com semente \code{2027} (1.000, 10.000 e 100.000 linhas).
+  \item \textbf{Correção:} em cada configuração, a saída foi comparada \textbf{linha a linha} com \code{saidas\_esperadas.npy} (\code{rtol=1e-10}, \code{atol=1e-10}, forma \code{(n, 1)}, \code{float64}, finitude, ordem). Isso vale para as três estratégias nos três tamanhos, inclusive a escalar. A suíte principal tem 24 testes (uma observação, lote final incompleto, features incompatíveis).
+  \item \textbf{Cronômetro (\code{time.perf\_counter}):} modelo e arrays já em RAM; validação de correção \textbf{fora} do intervalo. Em \code{paralela\_2p\_spawn} o intervalo cobre o ciclo completo: criação do \code{Pool} (\code{spawn}), envio do modelo, envio dos lotes, cálculo, coleta e encerramento. Por configuração: \textbf{1 aquecimento e 5 repetições}.
+  \item \textbf{Paralelo:} 2 processos, lote $= n / 4$, ou seja, $\lceil n / \text{lote} \rceil = 4$ tarefas. Pesos enviados uma vez por processo (\code{initializer}); cada lote de entradas vai por IPC (\code{pickle}) ao worker.
+\end{itemize}
+
+\section*{3. Resultados}
+Dados completos (tempos individuais, dispersão, threads) em \code{03-hpc/resultados/benchmark.csv} e \code{benchmark.json}. \emph{Speedup} tem base em \code{vetorizada\_1p} do mesmo $N$. O ganho da vetorização é a mediana da escalar dividida pela da vetorizada.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrlrrrrrr@{}}
+\toprule
+Conjunto & $N$ & Estratégia & Lote / tarefas & Mediana (ms) & Mín--Máx (ms) & Obs/s & Speedup & Ganho vet. \\
+\midrule
+\code{pequeno} & 1.000   & \code{referencia\_escalar} & 1.000 / 1   & 192,281    & 187,882--199,641    & 5.201     & 0,001x & --- \\
+\code{pequeno} & 1.000   & \code{vetorizada\_1p}      & 1.000 / 1   & 0,147      & 0,144--0,208        & 6.780.810 & 1,000x & 1.304$\times$ \\
+\code{pequeno} & 1.000   & \code{paralela\_2p\_spawn} & 250 / 4     & 52,781     & 52,377--53,570      & 18.946    & 0,003x & --- \\
+\midrule
+\code{medio}   & 10.000  & \code{referencia\_escalar} & 10.000 / 1  & 2.063,262  & 2.054,470--2.106,410 & 4.847     & 0,001x & --- \\
+\code{medio}   & 10.000  & \code{vetorizada\_1p}      & 10.000 / 1  & 1,614      & 1,586--1,700        & 6.194.586 & 1,000x & 1.278$\times$ \\
+\code{medio}   & 10.000  & \code{paralela\_2p\_spawn} & 2.500 / 4   & 57,989     & 54,928--59,110      & 172.447   & 0,028x & --- \\
+\midrule
+\code{grande}  & 100.000 & \code{referencia\_escalar} & 100.000 / 1 & 20.378,162 & 20.373,716--20.760,626 & 4.907   & 0,001x & --- \\
+\code{grande}  & 100.000 & \code{vetorizada\_1p}      & 100.000 / 1 & 18,359     & 16,461--18,648      & 5.446.833 & 1,000x & 1.110$\times$ \\
+\code{grande}  & 100.000 & \code{paralela\_2p\_spawn} & 25.000 / 4  & 106,033    & 102,084--116,382    & 943.100   & 0,173x & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{4. Análise: medido vs. hipótese}
+\textbf{Medido}
+\begin{enumerate}
+  \item \textbf{Vetorizar compensa muito:} a versão com BLAS é 1.110$\times$ a 1.304$\times$ mais rápida que os loops Python, nos três tamanhos. A escalar mantém $\sim$4.800--5.200 obs/s em todos eles, ou seja, custo linear por linha.
+  \item \textbf{Dois processos ficaram mais lentos em todos os tamanhos} (\emph{speedup} \code{0,003x}, \code{0,028x}, \code{0,173x}).
+  \item \textbf{Custo fixo do pool:} um \code{Pool} \code{spawn} vazio (2 processos, \code{initializer} do modelo, 4 tarefas sem cálculo) custou \code{52,87}, \code{52,63} e \code{52,30 ms} em \code{pequeno}, \code{medio} e \code{grande}, sem enviar dados. Esse custo é praticamente todo o tempo paralelo em \code{pequeno} (52,781~ms) e em \code{medio} (57,989~ms, só 5,4~ms acima do pool vazio).
+  \item \textbf{Serialização isolada:} \code{pickle} de ida e volta dos lotes, em um só processo, custou \code{0,03}, \code{0,35} e \code{4,66 ms}.
+  \item \textbf{Em \code{grande}}, o ciclo paralelo (106,033~ms) fica 53,7~ms acima do pool vazio (52,30~ms). O \code{pickle} isolado explica $\sim$4,7~ms disso.
+\end{enumerate}
+
+\textbf{Hipótese (não medida)}
+\begin{itemize}
+  \item Os $\sim$49~ms restantes em \code{grande} devem vir de: transferência dos 51,2~MB pelo pipe do \code{Pool}, cálculo nos workers (idealmente $\sim$9,2~ms cada, metade de 18,359~ms), remontagem do resultado e escalonamento. \textbf{Não isolei a transferência pelo pipe}, então não atribuo o salto à IPC.
+  \item Como o custo fixo é $\sim$52~ms, recriar o pool a cada inferência só tenderia a compensar se \code{vetorizada\_1p} levasse bem mais que $\sim$105~ms (o dobro do piso, antes de somar IPC). Isso é extrapolação: o maior tamanho medido leva 18,359~ms.
+\end{itemize}
+
+\section*{5. Recomendação e limitações}
+\begin{itemize}
+  \item \textbf{Recomendação:} usar \textbf{\code{vetorizada\_1p}} nos três tamanhos medidos. A rede é pequena (2.113 parâmetros) e o cálculo cabe em poucos milissegundos.
+  \item \textbf{Limitações:} (1) dados já em RAM (não mede disco nem \emph{page cache} de \code{mmap}); (2) o pool é recriado a cada chamada (extensões opcionais avaliam pool reutilizado, 4 processos, RSS e fusão $y = Xw + b$ em \code{03-hpc/EXTENSOES.md}); (3) CPU híbrida sem fixação de núcleo, podendo alocar processos em núcleos P ou E (em \code{grande} paralelo, máx.\ 116,382~ms vs.\ mediana 106,033~ms); (4) threads dos filhos observadas em pool separado, não no pool cronometrado; (5) cinco repetições dão medianas estáveis, mas não sustentam estatística de cauda (o piso do \code{Pool} variou de $\sim$60~ms para $\sim$52~ms entre execuções completas).
+\end{itemize}
+
+\section*{6. Reprodução}
+\begin{verbatim}
+env OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+  uv run --frozen python -m unittest discover -s 03-hpc -p 'test_*.py' -v
+
+env OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+  uv run --frozen python 03-hpc/benchmark.py --conjuntos-referencia pequeno medio grande \
+  --aquecimento 1 --repeticoes 5 --diagnostico-custos
+\end{verbatim}
+
+\end{document}
