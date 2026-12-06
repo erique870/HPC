@@ -8,9 +8,18 @@ O projeto avalia, para o MLP linear fornecido (`64 → 32 → 1`, `float64`, ati
 
 - **Enunciado original:** [`03-hpc/README.md`](03-hpc/README.md)
 - **Guia detalhado e parâmetros da solução:** [`03-hpc/SOLUCAO.md`](03-hpc/SOLUCAO.md)
-- **Relatório técnico (até 2 páginas):** [`03-hpc/RELATORIO.md`](03-hpc/RELATORIO.md)
+- **Relatório técnico (até 2 páginas):** [`03-hpc/RELATORIO.md`](03-hpc/RELATORIO.md) ([PDF](03-hpc/RELATORIO.pdf))
+- **Extensões opcionais:** [`03-hpc/EXTENSOES.md`](03-hpc/EXTENSOES.md)
 - **Resultados medidos:** [`03-hpc/resultados/benchmark.csv`](03-hpc/resultados/benchmark.csv) e [`03-hpc/resultados/benchmark.json`](03-hpc/resultados/benchmark.json)
 - **Registro de decisões:** [`DECISOES.md`](DECISOES.md)
+
+### Resumo visual dos resultados
+
+![Latência mediana por estratégia](03-hpc/resultados/fig_latencia.png)
+
+![Decomposição de custos em 100.000 linhas](03-hpc/resultados/fig_custos.png)
+
+*(Regeneráveis a partir dos JSONs oficiais via `uv run --frozen python 03-hpc/gerar_graficos.py`.)*
 
 ---
 

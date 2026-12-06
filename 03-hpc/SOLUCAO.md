@@ -43,6 +43,7 @@ modelo/modelo.npz + dados/{pequeno,medio,grande}/entradas.npy
 | `03-hpc/extensoes.py` | Experimentos opcionais: pool reutilizado vs. ciclo completo, 4 processos, variação de lotes, RSS (`psutil`) e fusão `y = Xw + b`. |
 | `03-hpc/test_extensoes.py` | Testes de correção e integração para pool reutilizado, 4 processos, fusão afim e geração de `extensoes.{csv,json}`. |
 | `03-hpc/EXTENSOES.md` | Resumo dos resultados e ressalvas das 4 extensões opcionais (`resultados/extensoes.{csv,json}`). |
+| `03-hpc/gerar_graficos.py` | Script reproduzível (`matplotlib`) que gera os gráficos PNG em `03-hpc/resultados/` a partir dos JSONs. |
 | `DECISOES.md` | Histórico das decisões técnicas e suas justificativas ao longo do desenvolvimento. |
 
 ---
