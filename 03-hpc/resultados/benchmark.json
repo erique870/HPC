@@ -1,0 +1,217 @@
+{
+  "ambiente": {
+    "os": "Linux-7.0.0-44-generic-x86_64-desconhecido-with-glibc2.43",
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+    "cpu_count_logico": 32,
+    "python": "3.12.16",
+    "numpy": "2.2.6",
+    "blas": "scipy-openblas 0.3.29",
+    "threads_solicitadas": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "threads_efetivas": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1
+      }
+    ]
+  },
+  "protocolo": {
+    "relogio": "time.perf_counter",
+    "aquecimento": 1,
+    "repeticoes": 5,
+    "processos_paralelo": 2,
+    "metodo_inicio_processos": "spawn",
+    "conjuntos": [
+      "pequeno",
+      "medio",
+      "grande"
+    ],
+    "conjuntos_referencia": [
+      "pequeno"
+    ],
+    "fronteira_cronometro": "Modelo e arrays já carregados em RAM antes da medição; validação de correção feita fora do intervalo cronometrado. Na estratégia paralela, o intervalo inclui criação do Pool (spawn), inicialização dos processos, envio dos lotes, cálculo, coleta e encerramento."
+  },
+  "resultados": [
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "estrategia": "referencia_escalar",
+      "processos": 1,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "[{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]",
+      "lote": 1000,
+      "tarefas": 1,
+      "tempos_individuais_s": [
+        0.20266435600024124,
+        0.19946214999981748,
+        0.19909398199979478,
+        0.1987853090004137,
+        0.19880441399982374
+      ],
+      "mediana_s": 0.19909398199979478,
+      "minimo_s": 0.1987853090004137,
+      "maximo_s": 0.20266435600024124,
+      "dispersao_s": 0.003879046999827551,
+      "latencia_ms": 199.09398199979478,
+      "throughput_obs_s": 5022.753525523593,
+      "speedup": 0.0008325967382575996,
+      "speedup_base": "vetorizada_1p"
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "estrategia": "vetorizada_1p",
+      "processos": 1,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "[{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]",
+      "lote": 1000,
+      "tarefas": 1,
+      "tempos_individuais_s": [
+        0.00020590799977071583,
+        0.00016932200014707632,
+        0.0001624509995963308,
+        0.0001633849997233483,
+        0.00016576500001974637
+      ],
+      "mediana_s": 0.00016576500001974637,
+      "minimo_s": 0.0001624509995963308,
+      "maximo_s": 0.00020590799977071583,
+      "dispersao_s": 4.345700017438503e-05,
+      "latencia_ms": 0.16576500001974637,
+      "throughput_obs_s": 6032636.563091589,
+      "speedup": 1.0,
+      "speedup_base": "vetorizada_1p"
+    },
+    {
+      "conjunto": "pequeno",
+      "tamanho": 1000,
+      "estrategia": "paralela_2p_spawn",
+      "processos": 2,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "[{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]",
+      "lote": 250,
+      "tarefas": 4,
+      "tempos_individuais_s": [
+        0.06884354500016343,
+        0.06543339200015907,
+        0.06605281199972524,
+        0.06578980700032844,
+        0.07111203000022215
+      ],
+      "mediana_s": 0.06605281199972524,
+      "minimo_s": 0.06543339200015907,
+      "maximo_s": 0.07111203000022215,
+      "dispersao_s": 0.005678638000063074,
+      "latencia_ms": 66.05281199972524,
+      "throughput_obs_s": 15139.400878257231,
+      "speedup": 0.002509582786883258,
+      "speedup_base": "vetorizada_1p"
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "estrategia": "vetorizada_1p",
+      "processos": 1,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "[{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]",
+      "lote": 10000,
+      "tarefas": 1,
+      "tempos_individuais_s": [
+        0.0037692850000894396,
+        0.0031086310000318917,
+        0.0018710499998633168,
+        0.0017444169998270809,
+        0.001734173999466293
+      ],
+      "mediana_s": 0.0018710499998633168,
+      "minimo_s": 0.001734173999466293,
+      "maximo_s": 0.0037692850000894396,
+      "dispersao_s": 0.0020351110006231465,
+      "latencia_ms": 1.8710499998633168,
+      "throughput_obs_s": 5344592.608818853,
+      "speedup": 1.0,
+      "speedup_base": "vetorizada_1p"
+    },
+    {
+      "conjunto": "medio",
+      "tamanho": 10000,
+      "estrategia": "paralela_2p_spawn",
+      "processos": 2,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "[{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]",
+      "lote": 2500,
+      "tarefas": 4,
+      "tempos_individuais_s": [
+        0.07415950099948532,
+        0.06937568000012106,
+        0.07142390599983628,
+        0.06858903800002736,
+        0.06911133300036454
+      ],
+      "mediana_s": 0.06937568000012106,
+      "minimo_s": 0.06858903800002736,
+      "maximo_s": 0.07415950099948532,
+      "dispersao_s": 0.005570462999457959,
+      "latencia_ms": 69.37568000012106,
+      "throughput_obs_s": 144142.73128540936,
+      "speedup": 0.02696982573518633,
+      "speedup_base": "vetorizada_1p"
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "estrategia": "vetorizada_1p",
+      "processos": 1,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "[{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]",
+      "lote": 100000,
+      "tarefas": 1,
+      "tempos_individuais_s": [
+        0.023012397999991663,
+        0.0199708219997774,
+        0.02217865999955393,
+        0.02063453499977186,
+        0.0226497659996312
+      ],
+      "mediana_s": 0.02217865999955393,
+      "minimo_s": 0.0199708219997774,
+      "maximo_s": 0.023012397999991663,
+      "dispersao_s": 0.0030415760002142633,
+      "latencia_ms": 22.17865999955393,
+      "throughput_obs_s": 4508838.676548144,
+      "speedup": 1.0,
+      "speedup_base": "vetorizada_1p"
+    },
+    {
+      "conjunto": "grande",
+      "tamanho": 100000,
+      "estrategia": "paralela_2p_spawn",
+      "processos": 2,
+      "threads_solicitadas": "{\"OPENBLAS_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}",
+      "threads_efetivas": "[{\"user_api\": \"blas\", \"internal_api\": \"openblas\", \"num_threads\": 1}]",
+      "lote": 25000,
+      "tarefas": 4,
+      "tempos_individuais_s": [
+        0.12679367200053093,
+        0.11185103400021035,
+        0.12452252399998542,
+        0.11686827199991967,
+        0.12327249000009033
+      ],
+      "mediana_s": 0.12327249000009033,
+      "minimo_s": 0.11185103400021035,
+      "maximo_s": 0.12679367200053093,
+      "dispersao_s": 0.014942638000320585,
+      "latencia_ms": 123.27249000009033,
+      "throughput_obs_s": 811211.0009291345,
+      "speedup": 0.17991572977505102,
+      "speedup_base": "vetorizada_1p"
+    }
+  ]
+}
