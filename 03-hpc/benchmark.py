@@ -25,7 +25,7 @@ for _var in VARS_THREADS_BLAS:
 
 import numpy as np
 
-from inferencia import contar_tarefas, prever_paralelo, prever_vetorizado
+from inferencia import contar_tarefas, observar_threads_workers, prever_paralelo, prever_vetorizado
 from mlp import ATOL, BASE, RTOL, carregar_modelo, prever_referencia
 
 
@@ -252,6 +252,11 @@ def imprimir_tabela(registros: list[dict]) -> None:
         )
 
 
+def formatar_threads_efetivas(valor) -> str:
+    """Serializa observações de threads para uma célula de CSV/JSON."""
+    return valor if isinstance(valor, str) else json.dumps(valor, ensure_ascii=False)
+
+
 def executar_benchmark(
     *,
     conjuntos: list[str],
@@ -273,10 +278,13 @@ def executar_benchmark(
     ambiente = coletar_ambiente()
     modelo = carregar_modelo()
     threads_solicitadas_str = json.dumps(ambiente["threads_solicitadas"], ensure_ascii=False)
-    threads_efetivas_str = (
-        json.dumps(ambiente["threads_efetivas"], ensure_ascii=False)
-        if not isinstance(ambiente["threads_efetivas"], str)
-        else ambiente["threads_efetivas"]
+    threads_efetivas_str = "observado no processo principal: " + formatar_threads_efetivas(
+        ambiente["threads_efetivas"]
+    )
+    ambiente["threads_efetivas_workers"] = observar_threads_workers(processos)
+    threads_efetivas_paralelo_str = (
+        "observado em processos filhos (pool separado, mesma configuração): "
+        + formatar_threads_efetivas(ambiente["threads_efetivas_workers"])
     )
 
     registros: list[dict] = []
@@ -350,7 +358,7 @@ def executar_benchmark(
                 tarefas=tarefas_paralelo,
                 tempos=tempos_par,
                 threads_solicitadas=threads_solicitadas_str,
-                threads_efetivas=threads_efetivas_str,
+                threads_efetivas=threads_efetivas_paralelo_str,
             )
         )
 

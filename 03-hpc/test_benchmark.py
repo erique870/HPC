@@ -2,6 +2,7 @@
 
 import csv
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -10,8 +11,10 @@ from benchmark import (
     aplicar_speedup,
     escolher_tamanho_lote,
     executar_benchmark,
+    formatar_threads_efetivas,
     resumir_medicao,
 )
+from inferencia import observar_threads_workers
 
 
 class TestBenchmark(unittest.TestCase):
@@ -54,6 +57,33 @@ class TestBenchmark(unittest.TestCase):
         self.assertAlmostEqual(base["speedup"], 1.0)
         self.assertAlmostEqual(paralelo["speedup"], 0.5)
         self.assertEqual(paralelo["speedup_base"], "vetorizada_1p")
+
+    def test_threads_efetivas_dos_workers_sao_observadas_nos_filhos(self):
+        obs = observar_threads_workers(2)
+        self.assertGreaterEqual(obs["pids_observados"], 1)
+        self.assertEqual(len(obs["processos"]), obs["pids_observados"])
+        for pid, info in obs["processos"].items():
+            self.assertNotEqual(pid, os.getpid())
+            self.assertTrue(info == "não observável" or isinstance(info, list))
+        self.assertEqual(formatar_threads_efetivas("não observável"), "não observável")
+
+    def test_origem_das_threads_efetivas_difere_entre_serial_e_paralelo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            ambiente, registros = executar_benchmark(
+                conjuntos=["pequeno"],
+                conjuntos_referencia=[],
+                aquecimento=0,
+                repeticoes=1,
+                processos=2,
+                tamanho_lote=250,
+                saida_csv=pasta / "b.csv",
+                saida_json=pasta / "b.json",
+            )
+        self.assertIn("threads_efetivas_workers", ambiente)
+        por_estrategia = {r["estrategia"]: r["threads_efetivas"] for r in registros}
+        self.assertTrue(por_estrategia["vetorizada_1p"].startswith("observado no processo principal"))
+        self.assertTrue(por_estrategia["paralela_2p_spawn"].startswith("observado em processos filhos"))
 
     def test_executar_benchmark_gera_csv_e_json_validos(self):
         with tempfile.TemporaryDirectory() as tmp:
